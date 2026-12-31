@@ -1,0 +1,44 @@
+{
+  "name": "dsh-feiyupara",
+  "version": "1.0.0-beta",
+  "description": "肥鱼乐园 · 会聊天、记往事、发表情，还能陪你看视频的 QQ 伙伴",
+  "type": "module",
+  "main": "./lib/index.js",
+  "icon": "./icon.webp",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json",
+    "./icon": "./icon.webp",
+    "./locale/*.json": "./locale/*.json",
+    "./assets/icon.webp": "./icon.webp",
+    "./assets/icon.png": "./icon.png"
+  },
+  "engines": {
+    "node": ">=24",
+    "dsh": ">=0.3.0-rc.4 <0.4.0-0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-renderer"
+      ]
+    },
+    "compatibility": {
+      "dshReleases": {
+        "0.3.0-rc.4": "compatible"
+      }
+    }
+  },
+  "author": "VPDALPHD & Astra",
+  "homepage": "https://github.com/VPDALPHD/dsh-feiyupara",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VPDALPHD/dsh-feiyupara.git"
+  }
+}

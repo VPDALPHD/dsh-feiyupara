@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="pragma" content="no-cache" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>说话卡面板</title>
+    <link rel="stylesheet" href="/qq-fish/speech/panel/style.css?v=5.5.4" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="top-copy">
+        <div class="title-row">
+          <h1 id="panel-title">说话卡面板</h1>
+          <span class="badge" id="panel-badge">教我说话</span>
+        </div>
+        <p class="sub" id="panel-sub">说话时该说什么，不该说什么，在这里控制。</p>
+      </div>
+      <div class="stats" id="stats">
+        <button id="cfg-btn" class="ghost" title="模块设置">⚙ 设置</button>
+      </div>
+    </header>
+
+    <section class="book-wrap" id="book-card">
+      <div class="book-stage" id="book-stage">
+        <div class="book" id="book" role="button" tabindex="0" aria-label="点击翻开指南书">
+          <div class="book-spread" id="book-spread">
+            <div class="book-page left">
+                                      <div class="book-page-head" aria-hidden="true"></div>
+                                      <div class="book-items" id="book-items-left"><div class="book-empty"></div></div>
+                                      <div class="book-page-foot" id="book-page-foot-left"></div>
+                                    </div>
+            <div class="book-page right">
+                                      <div class="book-page-head" aria-hidden="true"></div>
+                                      <div class="book-items" id="book-items-right"><div class="book-empty"></div></div>
+                                      <div class="book-page-foot" id="book-page-foot-right"></div>
+                                    </div>
+          </div>
+          <div class="book-cover" id="book-cover">
+            <div class="cover-face front">
+              <div class="book-cover-inner">
+                <div class="book-kicker">人类伪装指南</div>
+                <div class="book-title">我 的 手 记</div>
+                <div class="book-cover-sub" id="book-cover-sub">共 0 页</div>
+                <div class="book-hint">点一下，翻开</div>
+              </div>
+              <div class="book-ribbon" aria-hidden="true"></div>
+            </div>
+            <div class="cover-face back" id="cover-back"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="book-updated" id="book-updated"></div>
+      <div class="book-toolbar">
+        <button id="book-prev" class="ghost" title="上一页">‹</button>
+        <span class="book-indicator" id="book-indicator">— / —</span>
+        <button id="book-next" class="ghost" title="下一页">›</button>
+        <span class="book-sep" aria-hidden="true"></span>
+        <input id="book-search" class="book-search" type="search" placeholder="输入关键词或日期（如 11-19），回车" aria-label="按关键词或日期查找指南书记录" title="日期支持 YYYY-MM-DD 或 M-D，省略年份时按今年查找" />
+        <button id="book-edit" class="ghost">编辑</button>
+        <label class="switch-inline" title="关闭后不再注入，但她仍可自己续写">
+          <input type="checkbox" id="guide-toggle" />
+          <span class="track"></span>
+          <span class="switch-text">注入</span>
+        </label>
+      </div>
+      <p class="guide-meta" id="guide-meta">读取指南中…</p>
+      <div id="book-search-hit" class="book-search-hit hidden" aria-live="polite"></div>
+    </section>
+
+    <main class="card-section" aria-labelledby="cards-title">
+      <h2 class="section-rule" id="cards-title">说话卡</h2>
+      <div class="toolbar">
+        <input id="q" class="search" type="search" placeholder="搜索 场景 / 反例 / 正例 / 要点" />
+        <div class="seg seg-slide" id="seg" role="tablist">
+          <button data-status="active" class="on">生效中</button>
+          <button data-status="archived">已归档</button>
+          <button data-status="all">全部</button>
+        </div>
+        <div class="card-sort">
+          <select id="card-sort" aria-label="说话卡排序方式">
+            <option value="time">按时间顺序</option>
+            <option value="uses">按注入次数顺序</option>
+          </select>
+          <button id="card-sort-direction" class="ghost sort-direction" type="button"
+            data-direction="desc" aria-label="当前倒序，点击切换正序" title="当前倒序，点击切换正序">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path class="sort-up" d="M5 12V3M2.5 5.5 5 3l2.5 2.5" />
+              <path class="sort-down" d="M11 4v9m-2.5-2.5L11 13l2.5-2.5" />
+            </svg>
+          </button>
+        </div>
+        <button id="new-btn" class="primary">＋ 新建卡片</button>
+      </div>
+      <div id="list" class="list" aria-busy="true">
+        <div class="empty">加载中…</div>
+      </div>
+      <nav class="card-pagination" aria-label="说话卡分页">
+        <span id="card-range" class="card-range" aria-live="polite"></span>
+        <div class="card-page-buttons">
+          <button id="card-prev" class="ghost" type="button" aria-label="上一页" title="上一页" disabled>‹</button>
+          <span id="card-page" class="card-page-number" aria-live="polite">—</span>
+          <button id="card-next" class="ghost" type="button" aria-label="下一页" title="下一页" disabled>›</button>
+        </div>
+        <label class="card-page-size">
+          每页
+          <select id="card-page-size" aria-label="每页卡片数量">
+            <option value="6">6</option>
+            <option value="9" selected>9</option>
+            <option value="12">12</option>
+            <option value="18">18</option>
+            <option value="24">24</option>
+            <option value="36">36</option>
+          </select>
+          张
+        </label>
+      </nav>
+    </main>
+
+    <div id="mask" class="mask hidden">
+      <div class="dialog" role="dialog" aria-modal="true">
+        <div class="dialog-head">
+          <h2 id="dlg-title">新建说话卡</h2>
+          <button id="dlg-close" class="icon" title="关闭">✕</button>
+        </div>
+        <div class="dialog-body">
+          <label class="field">
+            <span>场景 <em><span id="scene-state">什么时候用（可留空 = 通用）</span></em></span>
+            <input id="f-scene" type="text" placeholder="例：对方说“难绷”在抱怨时" />
+          </label>
+          <div class="field bad-field">
+            <div class="bad-heading">
+              <label for="f-bad">反例</label>
+              <em id="bad-help">回车添加 · Shift + 回车保留整句</em>
+              <button type="button" id="bad-merge" hidden>合为整句</button>
+            </div>
+            <div class="fl-chips" id="bad-box">
+              <input id="f-bad" type="text" autocomplete="off" aria-describedby="bad-help" aria-label="添加反例" />
+            </div>
+          </div>
+          <label class="field">
+            <span>正例 <em>该这么说（原文）</em></span>
+            <textarea id="f-good" rows="2" placeholder="例：绷不住了"></textarea>
+          </label>
+          <label class="field">
+            <span>要点 <em>一句照做就行的话</em></span>
+            <textarea id="f-principle" rows="2" placeholder="例：接梗式短句，别反问，别解释"></textarea>
+          </label>
+          <div class="field-row">
+            <div class="field">
+              <label for="f-tags">标签 <em>逗号分隔</em></label>
+              <div class="input-with-btn">
+                <input id="f-tags" type="text" placeholder="接梗,语气" autocomplete="off" />
+                <button id="f-tags-auto" type="button" class="ghost tag-auto-btn" title="用向量模型自动识别标签">自动识别</button>
+              </div>
+              <span id="f-tags-err" class="field-err hidden" aria-live="polite"></span>
+            </div>
+            <label class="field narrow">
+              <span>权重 <em>越高越优先注入</em></span>
+              <input id="f-weight" type="number" step="0.1" min="0" max="5" value="1.5" />
+            </label>
+          </div>
+          <p class="hint" id="lesson-mode">反例和正例至少填一个。留空的那个不会显示在注入里。</p><div id="lesson-result" hidden aria-live="polite"></div>
+        </div>
+        <div class="dialog-foot">
+          <span id="dlg-err" class="err"></span>
+          <span id="lesson-status" role="status"></span><button id="dlg-cancel" class="ghost">取消</button>
+          <button id="lesson-undo" type="button" class="ghost" hidden><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3"/></svg>撤销</button>
+          <button id="dlg-save" class="primary">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <div id="cfg-mask" class="mask hidden">
+      <div class="dialog cfg-dialog" role="dialog" aria-modal="true" aria-labelledby="cfg-title">
+        <div class="dialog-head">
+          <div class="cfg-head-copy">
+            <h2 id="cfg-title">教我说话 · 设置</h2>
+            <span id="cfg-sub" class="cfg-head-sub"></span>
+          </div>
+          <button id="cfg-close" class="icon" type="button" title="关闭">✕</button>
+        </div>
+        <div id="cfg-tabs" class="cfg-tabs seg-slide hidden" role="tablist" aria-label="设置分类"></div>
+        <div class="dialog-body" id="cfg-body">
+          <p class="hint">加载中…</p>
+        </div>
+        <div class="dialog-foot">
+          <span id="cfg-err" class="err"></span>
+          <button id="cfg-cancel" class="ghost" type="button">取消</button>
+          <button id="cfg-save" class="primary" type="button">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="guide-mask" class="mask hidden">
+      <div class="dialog wide" role="dialog" aria-modal="true">
+        <div class="dialog-head">
+          <h2 id="guide-dlg-title">编辑这一页</h2>
+          <button id="guide-dlg-close" class="icon" title="关闭">✕</button>
+        </div>
+        <div class="dialog-body">
+          <section><h3>左页</h3><div id="guide-left" class="guide-editor-rows"></div>
+            <button type="button" class="ghost" id="guide-add-left">＋ 添加一行</button></section>
+          <section><h3>右页</h3><div id="guide-right" class="guide-editor-rows"></div>
+            <button type="button" class="ghost" id="guide-add-right">＋ 添加一行</button></section>
+        </div>
+        <div class="dialog-foot">
+          <span id="guide-err" class="err"></span>
+          <button id="guide-cancel" class="ghost">取消</button>
+          <button id="guide-save" class="primary">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="confirm-mask" class="mask mask-top hidden">
+      <div class="dialog confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-text confirm-hint" role="dialog" aria-modal="true">
+        <div class="dialog-head">
+          <h2 id="confirm-title">确认</h2>
+          <button id="confirm-close" class="icon" title="关闭">✕</button>
+        </div>
+        <div class="dialog-body">
+          <p class="confirm-text" id="confirm-text">确定执行此操作吗？</p>
+          <p class="hint hidden" id="confirm-hint"></p>
+        </div>
+        <div class="dialog-foot">
+          <span class="err"></span>
+          <button id="confirm-cancel" class="ghost">取消</button>
+          <button id="confirm-ok" class="primary">确定</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="vec-rebuild-mask" class="mask mask-top hidden">
+      <div class="dialog vec-rebuild-dialog" role="alertdialog" aria-modal="true" aria-labelledby="vec-rebuild-title">
+        <div class="dialog-head">
+          <div class="vec-dialog-title">
+            <h2 id="vec-rebuild-title">是否调用向量模型重构向量</h2>
+            <p class="vec-dialog-sub" id="vec-rebuild-sub"></p>
+          </div>
+          <button id="vec-rebuild-close" class="icon" type="button" title="关闭">✕</button>
+        </div>
+        <div class="dialog-body" id="vec-rebuild-body"></div>
+        <div class="dialog-foot">
+          <span id="vec-rebuild-err" class="err"></span>
+          <button id="vec-rebuild-cancel" class="ghost" type="button">取消</button>
+          <button id="vec-rebuild-ok" class="primary" type="button">确认重构向量</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="target-picker-mask" class="mask mask-top hidden">
+      <div class="dialog tp-dialog" role="dialog" aria-modal="true" aria-labelledby="tp-title">
+        <div class="dialog-head">
+          <div class="cfg-head-copy">
+            <h2 id="tp-title">选择允许记录的对象</h2>
+            <span id="tp-sub" class="cfg-head-sub"></span>
+          </div>
+          <button id="tp-close" class="icon" type="button" title="关闭">✕</button>
+        </div>
+        <div class="tp-toolbar">
+          <div id="tp-tabs" class="tp-tabs" role="tablist" aria-label="对象类型">
+            <button type="button" class="tp-tab-btn on" role="tab" data-kind="users" aria-selected="true">
+              QQ 好友 <span class="tp-tab-count" id="tp-count-users">0</span>
+            </button>
+            <button type="button" class="tp-tab-btn" role="tab" data-kind="groups" aria-selected="false">
+              群聊 <span class="tp-tab-count" id="tp-count-groups">0</span>
+            </button>
+          </div>
+          <div class="tp-search-wrap">
+            <input id="tp-search" type="search" placeholder="搜索昵称或号码…" autocomplete="off" />
+          </div>
+          <button id="tp-only-selected" type="button" class="tp-filter-btn" aria-pressed="false">仅看已选</button>
+        </div>
+        <div class="tp-actions">
+          <div class="tp-actions-left">
+            <button id="tp-select-all" type="button" class="tp-mini-btn">全选当前</button>
+            <button id="tp-clear-tab" type="button" class="tp-mini-btn">清空当前</button>
+          </div>
+          <button id="tp-add-toggle" type="button" class="tp-mini-btn accent">＋ 手动添加号码</button>
+        </div>
+        <div id="tp-add-bar" class="tp-add-bar hidden">
+          <input id="tp-add-input" type="text" inputmode="numeric" placeholder="输入纯数字 QQ 号或群号后回车" autocomplete="off" />
+          <button id="tp-add-ok" type="button" class="ghost">添加并勾选</button>
+          <span id="tp-add-err" class="field-err hidden" aria-live="polite"></span>
+        </div>
+        <div id="tp-body" class="dialog-body tp-body"></div>
+        <div class="dialog-foot">
+          <span id="tp-foot-summary" class="tp-foot-summary"></span>
+          <button id="tp-cancel" class="ghost" type="button">取消</button>
+          <button id="tp-ok" class="primary" type="button">完成</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/qq-fish/speech/panel/bridge.js?v=5"></script>
+    <script type="module" src="/qq-fish/speech/panel/app.v5402.js?v=5448"></script>
+  </body>
+</html>

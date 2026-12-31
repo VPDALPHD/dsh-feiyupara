@@ -1,0 +1,15 @@
+# Python 3.12, plus FFmpeg and FFprobe on PATH
+aiohttp>=3.12
+aiofiles
+beautifulsoup4
+Pillow
+qrcode
+tzdata
+typing_extensions
+tqdm>=4.67.1,<5.0.0
+curl_cffi>=0.13.0,<0.15.0
+msgspec>=0.20.0,<1.0.0
+bilibili-api-python>=17.4.1,<18.0.0
+yt-dlp[default]>=2025.12.8
+gallery-dl>=1.31.2
+json5>=0.9,<1.0
