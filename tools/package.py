@@ -10,7 +10,10 @@ root = Path(__file__).resolve().parents[1]
 out = root / 'dist'
 out.mkdir(exist_ok=True)
 files = set(subprocess.check_output(['git', 'ls-files', '-z'], cwd=root).decode().split('\0')) - {''}
-extras = {'install.cjs', 'install.cmd', 'README.md', 'NOTICE.md', 'docs/pond.png'}
+extras = {'install.cjs', 'install.cmd', 'README.md', 'NOTICE.md'}
+extras.update('docs/'+name+'.png' for name in (
+    'chat', 'wake', 'reply', 'profile', 'rate', 'summary', 'album', 'editdraw', 'pond',
+))
 required = extras | {'plugin/' + f for f in [
     'package.json', 'cordis.patch.yml', 'lib/index.js', 'lib/client.js', 'lib/ws.cjs',
     'lib/recognition.jpg', 'lib/speech/bundled-cards.js', 'panel/font/hanyixiawucha.ttf', 'self.png', 'self-small.jpg',
