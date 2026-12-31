@@ -6,7 +6,7 @@
 
 **在 QQ 里养一条会接梗、会记事的小鱼。想教她怎么聊，点那句话就好。**
 
-V1.0.0（Beta） · Windows 版 DeepSeek Harness 插件 · 作者 **[VPDALPHD](https://github.com/VPDALPHD) 和 Astra**
+V1.0.0（Beta） · Windows 版 DeepSeek Harness 插件 · 作者 **[VPDALPHD](https://github.com/VPDALPHD) 和 [Astra](https://github.com/codex)** · 协助开发 **[Gemini](https://github.com/apps/gemini-code-assist)**
 
 [下载安装包](https://github.com/VPDALPHD/dsh-feiyupara/releases/download/v1.0.0-beta/dsh-feiyupara-1.0.0-beta.zip)　·　[安装与接入](#安装)　·　[提 Issue](https://github.com/VPDALPHD/dsh-feiyupara/issues/new)
 
