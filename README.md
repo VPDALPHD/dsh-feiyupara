@@ -14,7 +14,7 @@ V1.0.0（Beta） · Windows 版 DeepSeek Harness 插件 · 作者 **[VPDALPHD](h
 
 ## 聊天窗口就是管理面板
 
-打开「主页」，左边切换好友和群聊，右边就是熟悉的聊天窗口。**点气泡看原因，点头像管记忆，点右上角的「···」调发言频率。** 关掉小窗，刚才那段对话还在眼前。
+打开「大肥鱼小窝」的「主页」，左边切换好友和群聊，右边就是熟悉的聊天窗口。**点气泡看原因，点头像管记忆，点右上角的「···」调发言频率。** 关掉小窗，刚才那段对话还在眼前。
 
 ![主页上的周末摄影小队群聊，顶部显示上下文、记忆和早晚安开关，底部是表情、生图、语音和解析](docs/chat.png)
 
@@ -68,7 +68,7 @@ V1.0.0（Beta） · Windows 版 DeepSeek Harness 插件 · 作者 **[VPDALPHD](h
 
 1. 在 Windows 上安装 [Node.js 24](https://nodejs.org/zh-cn/download) 和 DeepSeek Harness 桌面版（已在 `0.3.0-rc.4` 测试）。启动一次 Harness，配好能聊天的模型，再从系统托盘完全退出。
 2. 下载 [dsh-feiyupara-1.0.0-beta.zip](https://github.com/VPDALPHD/dsh-feiyupara/releases/download/v1.0.0-beta/dsh-feiyupara-1.0.0-beta.zip)，**完整解压**。双击 `install.cmd`，看到 `Verified` 即安装成功。
-3. 重开 Harness，进入 **设置 → 肥鱼乐园**。没有出现入口时，检查托盘里的旧进程是否已经退出。
+3. 重开 Harness，进入 **设置 → 大肥鱼小窝**。没有出现入口时，检查托盘里的旧进程是否已经退出。
 
 ## 第一次接入 QQ
 

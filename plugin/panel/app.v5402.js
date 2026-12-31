@@ -967,8 +967,8 @@ function cfgField(field, value) {
     addOption(
       "",
       defaultEmbLabel
-        ? `跟随 肥鱼乐园默认（${defaultEmbLabel}）`
-        : "跟随 肥鱼乐园默认（未检测到可用向量服务）",
+        ? `跟随 大肥鱼小窝默认（${defaultEmbLabel}）`
+        : "跟随 大肥鱼小窝默认（未检测到可用向量服务）",
     );
     for (const prov of cfgState.providers) addOption(prov.id, prov.label);
     const current = String(value || "");
@@ -1002,7 +1002,7 @@ function cfgField(field, value) {
       defaultChat
         ? `跟随默认（${defaultChat}）`
         : cfgState.chatProviders.length
-          ? "跟随 肥鱼乐园陪伴模型 / DSH 默认"
+          ? "跟随 大肥鱼小窝陪伴模型 / DSH 默认"
           : "跟随默认（未检测到对话模型）",
     );
     for (const prov of cfgState.chatProviders) addOption(prov.id, prov.label);
@@ -1683,7 +1683,7 @@ function renderVecRebuildDialog(vs) {
       el(
         "div",
         "vec-warn",
-        "当前已暂停向量功能，请先前往 肥鱼乐园「表情 → 语义与向量」启用本机 BGE 或配置向量 API。",
+        "当前已暂停向量功能，请先前往 大肥鱼小窝「表情 → 语义与向量」启用本机 BGE 或配置向量 API。",
       ),
     );
   } else if (summary.module_enabled === false) {
@@ -2066,9 +2066,9 @@ async function openConfig(preferredTab = "") {
   if (cfgSub) {
     cfgSub.textContent =
       ACTIVE_MODULE === "guide"
-        ? "人类伪装指南 · 主人/向量/默认模型继承自 肥鱼乐园"
+        ? "人类伪装指南 · 主人/向量/默认模型继承自 大肥鱼小窝"
         : ACTIVE_MODULE === "cards"
-          ? "说话卡 · 主人/向量/默认模型继承自 肥鱼乐园"
+          ? "说话卡 · 主人/向量/默认模型继承自 大肥鱼小窝"
           : "保存后立刻生效";
   }
   const tabsEl = $("cfg-tabs");
@@ -2936,7 +2936,7 @@ function askJumpToStickersVector() {
           window.location.origin,
         );
       } else {
-        toast("当前不在 肥鱼乐园宿主窗口中，无法直接跳转", true);
+        toast("当前不在 大肥鱼小窝宿主窗口中，无法直接跳转", true);
       }
     },
     {

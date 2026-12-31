@@ -115,7 +115,7 @@ export class EmbeddingService {
   resolveBackend() {
     const sem = this.readFishSemantic()
     if (!sem || sem.provider === 'off') {
-      return { kind: 'off', model: '', label: '未启用（请在 肥鱼乐园「表情」中配置向量）' }
+      return { kind: 'off', model: '', label: '未启用（请在 大肥鱼小窝「表情」中配置向量）' }
     }
     if (sem.provider === 'api' && sem.base && sem.model) {
       return {
@@ -123,13 +123,13 @@ export class EmbeddingService {
         base: sem.base,
         key: sem.key || '',
         model: sem.model,
-        label: `肥鱼乐园 API · ${sem.model}`,
+        label: `大肥鱼小窝 API · ${sem.model}`,
       }
     }
     if (sem.provider === 'local') {
-      return { kind: 'local', model: LOCAL_MODEL, label: `肥鱼乐园本地 BGE · ${LOCAL_MODEL}` }
+      return { kind: 'local', model: LOCAL_MODEL, label: `大肥鱼小窝本地 BGE · ${LOCAL_MODEL}` }
     }
-    return { kind: 'off', model: '', label: '肥鱼乐园向量未就绪' }
+    return { kind: 'off', model: '', label: '大肥鱼小窝向量未就绪' }
   }
 
   defaultProviderLabel() {
@@ -242,7 +242,7 @@ export class EmbeddingService {
 
   async _embedRemote(texts, signal, target = this.resolveBackend(),scope='all') {
     if (target.kind === 'off') {
-      this._lastError = '肥鱼乐园未启用向量服务（可在「表情」中配置）'
+      this._lastError = '大肥鱼小窝未启用向量服务（可在「表情」中配置）'
       return null
     }
     if (target.kind === 'api') {
@@ -305,7 +305,7 @@ export class EmbeddingService {
   async _embedViaLocal(texts, signal) {
     const vectors = this.fish?.semantic?.vectors
     if (!vectors || typeof vectors.embed !== 'function') {
-      this._lastError = '肥鱼乐园本地向量服务不可用'
+      this._lastError = '大肥鱼小窝本地向量服务不可用'
       return null
     }
     const stop = AbortSignal.any([signal, this._life.signal].filter(Boolean))

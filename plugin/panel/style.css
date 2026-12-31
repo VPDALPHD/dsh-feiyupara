@@ -50,7 +50,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* ---------- 肥鱼乐园单模块模式 ---------- */
+/* ---------- 嵌入 大肥鱼小窝单模块模式 ---------- */
 html[data-module="guide"] body,
 html[data-module="cards"] body {
   background: transparent;

@@ -17,6 +17,9 @@ const read = path => readFileSync(new URL('../plugin/'+path,import.meta.url))
 test('版本和接入页与发布包一致', () => {
   assert.equal(version, JSON.parse(read('package.json')).version)
   const ui = read('lib/client.js').toString()
+  assert.equal(JSON.parse(read('locale/zh.json')).meta.title, '大肥鱼小窝')
+  assert.ok(ui.includes('label:()=>"大肥鱼小窝"'))
+  assert.ok(ui.includes('alt:""})),"大肥鱼小窝"'))
   assert.ok(ui.includes('反向 WebSocket（推荐）') && ui.includes('正向 WebSocket'))
   const font = 'panel/font/hanyixiawucha.ttf'
   assert.equal(createHash('sha256').update(read(font)).digest('hex'), '728f689a0cceb75aeb9204c08e21ec27a5c0cb1785e1e67980e79d906e6c27fb')

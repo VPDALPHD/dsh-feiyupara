@@ -79,7 +79,7 @@ export function commentError(code) {
   return 'B 站未接受评论' + (Number.isInteger(code) ? '（' + code + '）' : '')
 }
 
-// Runs via Reader.eval in the isolated world of 肥鱼乐园's own Bilibili tab.
+// Runs via Reader.eval in the isolated world of 大肥鱼小窝's own Bilibili tab.
 // No login material is returned to the model, panel, sqlite or the host logs.
 export async function biliPage(action, args) {
   const page = () =>

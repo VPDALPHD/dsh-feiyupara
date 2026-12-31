@@ -1,7 +1,7 @@
 {
   "name": "dsh-feiyupara",
   "version": "1.0.0-beta",
-  "description": "肥鱼乐园 · 会聊天、记往事、发表情，还能陪你看视频的 QQ 伙伴",
+  "description": "大肥鱼小窝 · 会聊天、记往事、发表情，还能陪你看视频的 QQ 伙伴",
   "type": "module",
   "main": "./lib/index.js",
   "icon": "./icon.webp",

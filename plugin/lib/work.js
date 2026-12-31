@@ -153,7 +153,7 @@ export class Work {
     }
     const path = join(dirname(this.db.home), 'workspaces', 'qq-fish')
     await mkdir(path, { recursive: true })
-    return (await this.ctx.workspaceRegistry.create(path, '肥鱼乐园工作台')).id
+    return (await this.ctx.workspaceRegistry.create(path, '大肥鱼小窝工作台')).id
   }
   valid(m) {
     const { bridge, db } = this.fish,

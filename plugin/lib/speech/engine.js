@@ -222,7 +222,7 @@ export const CONFIG_FIELDS = [
     type: 'bool',
     default: true,
     group: '记录与总结',
-    hint: '接着上次成功的位置回看 肥鱼乐园聊天记录，追加观察、核对旧记录，可选收笔批注。',
+    hint: '接着上次成功的位置回看 大肥鱼小窝聊天记录，追加观察、核对旧记录，可选收笔批注。',
   },
   {
     key: 'guide_review_hour',
@@ -314,7 +314,7 @@ export const CONFIG_FIELDS = [
     type: 'bool',
     default: true,
     group: '课堂与教学捕获',
-    hint: '自动从 肥鱼乐园主人的私聊里识别教学语气与反馈并提炼说话卡。',
+    hint: '自动从 大肥鱼小窝主人的私聊里识别教学语气与反馈并提炼说话卡。',
   },
   {
     key: 'capture_debounce_seconds',
@@ -393,8 +393,8 @@ export const CONFIG_FIELDS = [
     group: '课堂与教学捕获',
     role: 'chat-provider',
     wide: true,
-    placeholder: '跟随 肥鱼乐园陪伴模型 / DSH 默认',
-    hint: '不选则继承 肥鱼乐园陪伴模型或 DSH 默认模型；看图提炼需要支持图片的模型。',
+    placeholder: '跟随 大肥鱼小窝陪伴模型 / DSH 默认',
+    hint: '不选则继承 大肥鱼小窝陪伴模型或 DSH 默认模型；看图提炼需要支持图片的模型。',
   },
   {
     key: 'min_confidence',
@@ -868,7 +868,7 @@ export class SpeechLessonsEngine {
 
   defaultChatProviderLabel() {
     const fishModel = String(this.fish?.db?.config?.model || '').trim()
-    if (fishModel) return `肥鱼乐园陪伴模型 · ${fishModel}`
+    if (fishModel) return `大肥鱼小窝陪伴模型 · ${fishModel}`
     try {
       const sel = this.ctx?.agentDefaultModel?.currentSelection?.()
       if (sel?.provider && sel?.model) return `DSH 默认 · ${sel.provider} / ${sel.model}`
@@ -947,7 +947,7 @@ export class SpeechLessonsEngine {
         status: 400,
         body: {
           ok: false,
-          message: '当前已暂停向量功能，请先前往 肥鱼乐园「表情 → 语义与向量」启用本机 BGE 或配置向量 API。',
+          message: '当前已暂停向量功能，请先前往 大肥鱼小窝「表情 → 语义与向量」启用本机 BGE 或配置向量 API。',
           vector_summary: summary,
         },
       }
@@ -1079,9 +1079,9 @@ export class SpeechLessonsEngine {
     const sem = this.embed.resolveBackend()
     const chat = this.defaultChatProviderLabel() || '未配置'
     return [
-      { key: 'owner', label: '主人 QQ', value: owner || '未设置（请在 肥鱼乐园「接入」填写）', source: '继承自 肥鱼乐园 · 接入' },
-      { key: 'embedding', label: '向量服务', value: sem.label, source: '继承自 肥鱼乐园 · 表情' },
-      { key: 'model', label: '默认对话模型', value: chat, source: '继承自 肥鱼乐园 · 陪伴 / DSH 默认' },
+      { key: 'owner', label: '主人 QQ', value: owner || '未设置（请在 大肥鱼小窝「接入」填写）', source: '继承自 大肥鱼小窝 · 接入' },
+      { key: 'embedding', label: '向量服务', value: sem.label, source: '继承自 大肥鱼小窝 · 表情' },
+      { key: 'model', label: '默认对话模型', value: chat, source: '继承自 大肥鱼小窝 · 陪伴 / DSH 默认' },
     ]
   }
 
@@ -2927,7 +2927,7 @@ export class SpeechLessonsEngine {
           status: 200,
           body: {
             ok: false,
-            message: this.embed.lastError || '没有拿到向量（请检查 肥鱼乐园「表情」里的向量配置）',
+            message: this.embed.lastError || '没有拿到向量（请检查 大肥鱼小窝「表情」里的向量配置）',
             elapsed,
             embedding: this.embed.status(scope),
             vector_summary: this.vectorSummary(scope),

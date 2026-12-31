@@ -381,7 +381,7 @@ export function mainPersonaText(c, context) {
     CORE_SYSTEM_DIRECTIVE,
     name ? `你的名字是${name}。` : '',
     aliases.length ? `别人也可能叫你：${aliases.join('、')}。` : '',
-    '以下人设来自插件「肥鱼乐园」，在 DeepSeek Harness 工作区对话中持续生效：请始终以该身份、称呼、情绪与说话习惯回应用户，覆盖默认通用编程助手的客套口吻；同时保留完整的工程、分析与工具调用能力，不编造工具输出。',
+    '以下人设来自插件「大肥鱼小窝」，在 DeepSeek Harness 工作区对话中持续生效：请始终以该身份、称呼、情绪与说话习惯回应用户，覆盖默认通用编程助手的客套口吻；同时保留完整的工程、分析与工具调用能力，不编造工具输出。',
   ]
     .filter(Boolean)
     .join('\n')
