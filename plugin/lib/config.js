@@ -1,6 +1,9 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
+// Group limits and idle duration are fixed across rooms.
+const fixedSession = { sessionMaxTokens: 30_000, sessionMaxTurns: 30, sessionIdleMinutes: 60 }
+
 export const defaults = {
   connection: 'reverse',
   port: 3177,
@@ -46,12 +49,9 @@ export const defaults = {
   context: 25,
   idle: 90,
   persistentSession: true,
-  sessionMaxTokens: 300000,
-  sessionMaxTurns: 30,
-  sessionIdleMinutes: 30,
-  sessionIdleMinTokens: 200000,
+  ...fixedSession,
   sessionCarryover: 15,
-  sessionPrivateMaxTokens: 400000,
+  sessionPrivateMaxTokens: 40_000,
   sessionPrivateMaxTurns: 40,
   sessionPrivateCarryover: 20,
   maxChars: 360,
@@ -152,10 +152,6 @@ const limits = {
   mergeMs: [0, 8000],
   context: [2, 80],
   idle: [5, 1440],
-  sessionMaxTokens: sessionLimitRanges.maxTokens,
-  sessionMaxTurns: sessionLimitRanges.maxTurns,
-  sessionIdleMinutes: [5, 1440],
-  sessionIdleMinTokens: [5000, 1000000],
   sessionCarryover: [2, 80],
   sessionPrivateMaxTokens: sessionLimitRanges.maxTokens,
   sessionPrivateMaxTurns: sessionLimitRanges.maxTurns,
@@ -191,7 +187,12 @@ const roamFields = ['keywords','avoid','period','budget','share','shareLimit','v
 const dyKey = key => 'dy' + key[0].toUpperCase() + key.slice(1)
 
 export function loadSettings(old = {}) {
-  const c = { ...defaults, ...old }
+  const c = { ...defaults, ...old, ...fixedSession }
+  // Older profiles persisted their defaults. Leave explicit per-DM limits intact.
+  if (old.sessionPrivateMaxTokens === 400_000 &&
+      (old.sessionMaxTokens !== fixedSession.sessionMaxTokens || Object.hasOwn(old, 'sessionIdleMinTokens')))
+    c.sessionPrivateMaxTokens = defaults.sessionPrivateMaxTokens
+  delete c.sessionIdleMinTokens
   if (!Object.hasOwn(old, 'dyBudget')) {
     for (const k of roamFields) {
       if (!Object.hasOwn(old, dyKey(k))) c[dyKey(k)] = Array.isArray(c[k]) ? [...c[k]] : c[k]
@@ -216,7 +217,7 @@ export function canShareWatch(db, site) {
 export function configure(old, input) {
   const c = loadSettings(old)
   for (const [k, def] of Object.entries(defaults)) {
-    if (!Object.hasOwn(input, k)) continue
+    if (!Object.hasOwn(input, k) || Object.hasOwn(fixedSession, k)) continue
     let v = input[k]
     if (typeof def === 'boolean') {
       check(typeof v === 'boolean', '开关值无效')

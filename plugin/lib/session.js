@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { contextGuide } from './context.js'
+import { defaults } from './config.js'
 import { estimateMessages } from './budget.js'
 
 const sha256 = (s) => createHash('sha256').update(String(s || ''), 'utf8').digest('hex').slice(0, 24)
@@ -262,19 +263,20 @@ export function initSessions(db) {
 }
 
 export function sessionPolicy(c, room, db) {
-  const limits = db?.get?.('sessionLimits:' + room)
   const isPrivate = String(room || '').includes(':p:')
+  const limits = isPrivate ? db?.get?.('sessionLimits:' + room) : null
+  const maxContextTokens = isPrivate
+    ? limits?.maxTokens ?? (Number(c?.sessionPrivateMaxTokens) || defaults.sessionPrivateMaxTokens)
+    : defaults.sessionMaxTokens
   return {
     enabled: c?.persistentSession !== false,
     isPrivate,
-    maxContextTokens: limits?.maxTokens ?? (isPrivate
-      ? Number(c?.sessionPrivateMaxTokens) || 400_000
-      : Number(c?.sessionMaxTokens) || 300_000),
-    maxTurnsPerConv: limits?.maxTurns ?? (isPrivate
-      ? Number(c?.sessionPrivateMaxTurns) || 40
-      : Number(c?.sessionMaxTurns) || 30),
-    idleResetMinutes: Number(c?.sessionIdleMinutes) || 30,
-    idleMinTokens: Number(c?.sessionIdleMinTokens) || 200_000,
+    maxContextTokens,
+    maxTurnsPerConv: isPrivate
+      ? limits?.maxTurns ?? (Number(c?.sessionPrivateMaxTurns) || defaults.sessionPrivateMaxTurns)
+      : defaults.sessionMaxTurns,
+    idleResetMinutes: defaults.sessionIdleMinutes,
+    idleMinTokens: maxContextTokens / 2,
     carryoverMessages: Math.max(2, Math.min(80, Number(c?.context) || 25)),
   }
 }
@@ -372,10 +374,17 @@ export function clearSession(db, room, reason = '') {
   }
 }
 
+// Even a message the bot just read restarts the room's idle clock. At the
+// start of a reply measure the gap *before* the batch that woke this room.
+export function sessionIdleAt(row, policy, lastChatAt = 0) {
+  if (!row.turns || !row.lastTurnAt || policy.idleResetMinutes <= 0 || row.promptTokens <= policy.idleMinTokens) return 0
+  return Math.max(row.lastTurnAt, lastChatAt) + policy.idleResetMinutes * 60_000
+}
+
 export function evaluateRotation(
   row,
   policy,
-  { route = '', systemHash = '', now = Date.now(), scopeLabel = '' } = {},
+  { route = '', systemHash = '', now = Date.now(), scopeLabel = '', db, beforeSeq } = {},
 ) {
   const scope = scopeLabel || (policy.isPrivate ? '私聊会话' : '群聊会话')
   if (!row) return { rotate: true, compactable: false, reason: '新建会话' }
@@ -397,16 +406,23 @@ export function evaluateRotation(
       reason: `${scope}轮次 ${row.turns} ≥ 上限 ${policy.maxTurnsPerConv} 轮`,
     }
   }
-  const idleMin = row.lastTurnAt > 0 ? Math.max(0, (now - row.lastTurnAt) / 60000) : 0
-  if (
-    policy.idleResetMinutes > 0 &&
-    idleMin >= policy.idleResetMinutes &&
-    row.promptTokens > policy.idleMinTokens
-  ) {
-    return {
-      rotate: true,
-      compactable: true,
-      reason: `${scope}空闲 ${Math.round(idleMin)} 分钟且上下文 ${fmtK(row.promptTokens)} > ${fmtK(policy.idleMinTokens)}`,
+  const due = sessionIdleAt(row, policy)
+  if (due && due <= now) {
+    let lastChatAt = 0
+    if (db?.one && !scopeLabel) {
+      if (Number.isSafeInteger(beforeSeq) && beforeSeq > 0) {
+        const first = db.one('SELECT ts FROM chat WHERE room=? AND id=?', row.room, beforeSeq)
+        if (first) now = Math.min(now, first.ts)
+        lastChatAt = db.one('SELECT max(ts) ts FROM chat WHERE room=? AND id<?', row.room, beforeSeq).ts || 0
+      } else lastChatAt = db.one('SELECT max(ts) ts FROM chat WHERE room=?', row.room).ts || 0
+    }
+    if (sessionIdleAt(row, policy, lastChatAt) <= now) {
+      const idleMin = Math.floor((now - Math.max(row.lastTurnAt, lastChatAt)) / 60_000)
+      return {
+        rotate: true,
+        compactable: true,
+        reason: scope + '空闲 ' + idleMin + ' 分钟且上下文 ' + row.promptTokens + ' > ' + policy.idleMinTokens,
+      }
     }
   }
   return { rotate: false, compactable: false, reason: '' }
@@ -429,7 +445,7 @@ export function prepareSession(db, room, c, { route = '', now = Date.now(), forc
   const existing = bindSession(loadSession(db, room), system, systemHash, route)
   const verdict = skipRotation && existing ? { rotate: false } : forceRotateReason
     ? { rotate: true, reason: forceRotateReason }
-    : evaluateRotation(existing, policy, { route, systemHash, now })
+    : evaluateRotation(existing, policy, { route, systemHash, now, db })
 
   if (!verdict.rotate && existing) {
     return {
@@ -685,7 +701,7 @@ export async function prepareOrCompactSession(
   model,
   room,
   c,
-  { route = '', now = Date.now(), signal, forceCompactReason = '', overflow = false, runCompact = compactSession } = {},
+  { route = '', now = Date.now(), signal, forceCompactReason = '', overflow = false, runCompact = compactSession, beforeSeq } = {},
 ) {
   const policy = sessionPolicy(c, room, db)
   const system = stableSessionSystem(c, { isGroup: !policy.isPrivate })
@@ -693,7 +709,7 @@ export async function prepareOrCompactSession(
   const existing = bindSession(loadSession(db, room), system, systemHash, route)
   const verdict = forceCompactReason
     ? { rotate: true, compactable: Boolean(existing && existing.messages.length > 0), reason: forceCompactReason }
-    : evaluateRotation(existing, policy, { route, systemHash, now })
+    : evaluateRotation(existing, policy, { route, systemHash, now, db, beforeSeq })
 
   if (!verdict.rotate && existing) {
     return {

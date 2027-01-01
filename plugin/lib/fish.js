@@ -26,7 +26,7 @@ import { canRead } from './forward.js'
 import { offerTools, startTools, newForwardLead, finishActions } from './turn-tools.js'
 import { webSearch as runWebSearch, formatWebResultForPrompt } from './web-search.js'
 import { searchHistoryByTime, searchHistoryByKeyword, searchHistoryByUser } from './history-search.js'
-import { chatRoute, compactCurrent } from './room-context.js'
+import { chatRoute, compactCurrent, compactIdleRoom } from './room-context.js'
 import {
   prepareSession,
   prepareOrCompactSession,
@@ -1129,7 +1129,9 @@ export class Fish {
       if (c.persistentSession !== false) {
         chatSession = job.active || this.compactions.retryAfter(room)
           ? prepareSession(db, room, c, { route: selRoute, skipRotation: true })
-          : await prepareOrCompactSession(db, this.model, room, c, { route: selRoute, signal, runCompact })
+          : await prepareOrCompactSession(db, this.model, room, c, {
+              route: selRoute, signal, runCompact, beforeSeq: Math.min(...current.map(x => x.seq)),
+            })
       }
       const isFollowUpTurn = Boolean(chatSession && !chatSession.isFresh && b.why !== '主动')
       const baseQuery = mind ? mind.query : queryFor(m.rawText || m.text, history, m.uid, b.quote)
@@ -3339,6 +3341,7 @@ export class Fish {
       })
       break
     }
+    await compactIdleRoom(this)
   }
   close() {
     this.alive = false

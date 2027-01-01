@@ -1,6 +1,7 @@
-import { allowed, check, sessionLimitRanges } from './config.js'
+import { allowed, check, defaults, sessionLimitRanges } from './config.js'
+import { reportFailure } from './errors.js'
 import { conversationAsleep } from './sleep.js'
-import { prepareSession, sessionCheckpoint, sessionSummary } from './session.js'
+import { prepareSession, sessionCheckpoint, sessionIdleAt, sessionPolicy, sessionSummary } from './session.js'
 
 export function chatRoute(model, config) {
   try {
@@ -43,6 +44,7 @@ export function contextStatus(fish, room, mode = fish.db.memoryMode(room)) {
     disabledReason,
     turns: disabledReason ? 0 : row.turns,
     tokens: disabledReason ? 0 : row.promptTokens,
+    fixed: !row.policy.isPrivate,
     maxTurns: row.policy.maxTurnsPerConv,
     maxTokens: row.policy.maxContextTokens,
     revision: disabledReason ? '' : row.revision || '',
@@ -57,6 +59,7 @@ export async function roomContextAction(fish, p, signal) {
   check(p.bot, '请重新选择会话')
   const room = fish.conversations.room(p)
   if (p.op === 'setRoomContextLimit') {
+    check(p.target.startsWith('p:'), '群聊上限固定为 30 轮、30,000 tokens。')
     const { field, value } = p
     check(typeof field === 'string' && Object.hasOwn(sessionLimitRanges, field), '请选择要修改的上限。')
     const [min, max] = sessionLimitRanges[field]
@@ -85,6 +88,63 @@ export async function roomContextAction(fish, p, signal) {
     } catch (err) {
       if (combined.aborted || err.code === 'SESSION_CHANGED') throw Error('会话已变化或压缩已取消。')
       throw Error('压缩没有完成，已保留原对话。')
+    }
+  }, items => fish.resumeAfterCompact(items))
+}
+
+// Only inspect timing and token counts; no prompt is read until a room is chosen.
+// A cursor per account catches deadlines crossed during restarts. On the first run
+// leave long-idle history to the next reply instead of sending a backlog to the model.
+function idleSessions(db, bot, now, cursor) {
+  const delay = defaults.sessionIdleMinutes * 60_000
+  const rows = db.all(`SELECT room,turns,promptTokens,lastTurnAt,
+      max(lastTurnAt,coalesce((SELECT max(ts) FROM chat WHERE room=s.room),0)) AS activeAt
+    FROM chat_sessions s WHERE room GLOB ? AND turns>0 AND lastTurnAt>0 AND lastTurnAt<=?
+      AND activeAt BETWEEN ? AND ? ORDER BY activeAt,room`,
+    bot + ':[pg]:*', now - delay, cursor.at - delay, now - delay)
+  return rows.filter(row => {
+    const due = sessionIdleAt(row, sessionPolicy(db.config, row.room, db), row.activeAt)
+    return due > cursor.at || (due === cursor.at && cursor.room && row.room > cursor.room)
+  })
+}
+
+// Run one idle room per 30-second heartbeat. The saved deadline + room pair
+// also disambiguates ties and prevents a failed summary from looping on idle.
+export async function compactIdleRoom(fish, now = Date.now()) {
+  const { db, bridge, compactions, model } = fish
+  const bot = bridge.self
+  if (!fish.alive || fish.sleeping || !db.config.enabled || !db.config.reply ||
+      db.config.persistentSession === false || !bot || !bridge.status().online ||
+      fish.receiving || compactions.rooms.size || model.running || model.cool > now) return
+  const key = 'contextIdleCheck:' + bot
+  const saved = db.get(key)
+  if (saved?.attemptedAt > now - 30_000) return
+  const cursor = saved || { at: Math.min(now, compactions.startedAt) - 30_000 }
+  // Claim a single deadline before calling the model, even during a host swap.
+  const advance = next => db.run(
+    'INSERT INTO prefs(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v WHERE prefs.v=?',
+    key, JSON.stringify(next), JSON.stringify(saved ?? null),
+  ).changes
+  const candidate = idleSessions(db, bot, now, cursor).find(({ room }) => {
+    const status = contextStatus(fish, room)
+    return !status.blocked && !status.retryAfter &&
+      ![...fish.work.jobs.values()].some(job => job.m.room === room)
+  })
+  if (!candidate) {
+    if (!saved || cursor.room || now - cursor.at >= 300_000) advance({ at: now })
+    return
+  }
+  const { room, activeAt } = candidate
+  if (!advance({ at: activeAt + defaults.sessionIdleMinutes * 60_000, room, attemptedAt: now })) return
+  return compactions.run(room, async signal => {
+    try {
+      const result = await compactCurrent(fish, room, { signal, now, reason: '空闲满 1 小时且上下文用量过半' })
+      check(result.ok, result.error)
+      return true
+    } catch (error) {
+      if (!signal.aborted && error.code !== 'SESSION_CHANGED')
+        reportFailure(db, '会话', '空闲压缩失败，保留原会话', error, signal)
+      return false
     }
   }, items => fish.resumeAfterCompact(items))
 }

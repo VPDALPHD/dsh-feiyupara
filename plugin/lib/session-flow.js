@@ -133,6 +133,7 @@ export function deliveredTurn(db, room, ids) {
 // Each room owns its pause, including the messages received during compression.
 export class RoomCompactions {
   constructor() {
+    this.startedAt = Date.now()
     this.rooms = new Map()
     this.retries = new Map()
   }
