@@ -10,12 +10,12 @@ root = Path(__file__).resolve().parents[1]
 out = root / 'dist'
 out.mkdir(exist_ok=True)
 files = set(subprocess.check_output(['git', 'ls-files', '-z'], cwd=root).decode().split('\0')) - {''}
-extras = {'install.cjs', 'install.cmd', 'README.md', 'NOTICE.md'}
+extras = {'install.cjs', 'install.cmd', 'README.md', 'NOTICE.md', 'LICENSE'}
 extras.update('docs/'+name+'.png' for name in (
     'chat', 'wake', 'reply', 'profile', 'rate', 'summary', 'album', 'editdraw', 'pond',
 ))
 required = extras | {'plugin/' + f for f in [
-    'package.json', 'cordis.patch.yml', 'lib/index.js', 'lib/client.js', 'lib/ws.cjs',
+    'package.json', 'LICENSE', 'cordis.patch.yml', 'lib/index.js', 'lib/client.js', 'lib/ws.cjs',
     'lib/recognition.jpg', 'lib/speech/bundled-cards.js', 'panel/font/hanyixiawucha.ttf', 'self.png', 'self-small.jpg',
     'lib/vendor/silk-wasm/silk.wasm', 'lib/vendor/silk-wasm/index.mjs', 'lib/vendor/silk-wasm/LICENSE',
     'assets/deepseek-fanart/CONTENT-NOTICE.txt', 'lib/parser/LICENSE', 'lib/parser/requirements.txt',
@@ -26,6 +26,8 @@ if required - files:
     raise SystemExit(f'Missing files: {sorted(required-files)}')
 subprocess.run(['git','diff','--exit-code','--quiet'],cwd=root,check=True)
 package = json.loads((root/'plugin/package.json').read_text('utf8'))
+if package.get('license') != 'SEE LICENSE IN LICENSE' or (root/'LICENSE').read_bytes() != (root/'plugin/LICENSE').read_bytes():
+    raise ValueError('Project and plugin licenses must match')
 archive = out / f"{package['name']}-{package['version']}.zip"
 runtime = sorted(p for p in files if p.startswith('plugin/') or p in extras)
 art = 'plugin/assets/deepseek-fanart/'
@@ -44,7 +46,7 @@ with zipfile.ZipFile(archive, 'w') as z:
         if not f.is_file() or f.is_symlink() or not f.resolve().is_relative_to(root):
             raise ValueError(p)
         if p not in extras and not re.fullmatch(
-            r'plugin/(?:package\.json|cordis\.patch\.yml|icon\.(?:png|webp)|self\.png|self-small\.jpg|[\w-]+-LICENSE\.txt|'
+            r'plugin/(?:LICENSE|package\.json|cordis\.patch\.yml|icon\.(?:png|webp)|self\.png|self-small\.jpg|[\w-]+-LICENSE\.txt|'
             r'assets/deepseek-fanart/(?:manifest\.json|CONTENT-NOTICE\.txt|[0-9a-f]{64}\.(?:png|jpg|gif|webp))|'
             r'locale/(?:zh|en)\.json|panel/font/hanyixiawucha\.ttf|panel/[\w.-]+\.(?:js|css|html)|lib/(?:(?:speech/)?[\w-]+\.js|ws\.cjs|recognition\.jpg|'
             r'vendor/silk-wasm/(?:LICENSE|README\.md|index\.mjs|silk\.wasm)|'
